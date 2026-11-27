@@ -15,7 +15,8 @@ class CountryRepository(
     // 1) busca el país  2) con sus coordenadas pide el clima  3) devuelve todo junto.
     // runCatching convierte cualquier excepción (sin red, 404, etc.) en Result.failure.
     suspend fun getCountryWithWeather(name: String): Result<CountryWithWeather> = runCatching {
-        val country = countriesApi.getCountryByName(name)
+        val country = countriesApi.searchPlaces(name)
+            .results.orEmpty()
             .firstNotNullOfOrNull { it.toModel() }
             ?: throw NoSuchElementException("No se encontró el país \"$name\"")
 

@@ -9,7 +9,7 @@ import retrofit2.converter.gson.GsonConverterFactory
 
 object RetrofitClient {
 
-    private const val COUNTRIES_BASE_URL = "https://restcountries.com/v3.1/"
+    private const val COUNTRIES_BASE_URL = "https://geocoding-api.open-meteo.com/v1/"
     private const val WEATHER_BASE_URL = "https://api.open-meteo.com/v1/"
 
     // Un solo cliente HTTP compartido por los dos Retrofit.

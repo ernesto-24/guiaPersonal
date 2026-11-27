@@ -1,20 +1,23 @@
 package com.example.guiapersonal.data.mapper
 
 import com.example.guiapersonal.data.model.Country
-import com.example.guiapersonal.data.remote.dto.CountryDto
+import com.example.guiapersonal.data.remote.dto.PlaceDto
 
-// Devuelve null si faltan datos esenciales (nombre o coordenadas de la capital),
-// porque sin coordenadas no podemos pedir el clima.
-fun CountryDto.toModel(): Country? {
-    val countryName = name?.common ?: return null
-    val lat = capitalInfo?.latlng?.getOrNull(0) ?: return null
-    val lng = capitalInfo?.latlng?.getOrNull(1) ?: return null
+// Códigos de GeoNames que significan "país o territorio" (PCLI = país independiente).
+private fun String.isCountryCode() = startsWith("PCL") || this == "TERR"
+
+// Devuelve null si el lugar no es un país o le faltan datos esenciales.
+fun PlaceDto.toModel(): Country? {
+    if (featureCode?.isCountryCode() != true) return null
+    val countryName = name ?: return null
+    val lat = latitude ?: return null
+    val lng = longitude ?: return null
 
     return Country(
         name = countryName,
-        capital = capital?.firstOrNull() ?: "Sin capital",
         population = population ?: 0L,
-        flagUrl = flags?.png ?: "",
+        // La bandera sale de flagcdn usando el código ISO del país ("PE" -> pe.png).
+        flagUrl = countryCode?.let { "https://flagcdn.com/w320/${it.lowercase()}.png" } ?: "",
         lat = lat,
         lng = lng
     )
